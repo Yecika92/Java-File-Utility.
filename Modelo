@@ -1,0 +1,73 @@
+package com.group.project.utils;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
+import java.util.List;
+
+/**
+ * DataFileManager provides static methods to handle basic 
+ * file operations such as reading and writing plain text files.
+ */
+public class DataFileManager {
+
+    /**
+     * Appends a single line of text to a specified file.
+     * If the file does not exist, it creates a new one.
+     * * @param fileName The name or path of the file.
+     * @param content  The text to be saved.
+     * @throws IOException If an I/O error occurs.
+     */
+    public static void writeLine(String fileName, String content) throws IOException {
+        Path path = Paths.get(fileName);
+        // Ensure parent directories exist
+        if (path.getParent() != null) {
+            Files.createDirectories(path.getParent());
+        }
+        
+        Files.write(path, 
+                    (content + System.lineSeparator()).getBytes(), 
+                    StandardOpenOption.CREATE, 
+                    StandardOpenOption.APPEND);
+    }
+
+    /**
+     * Reads all lines from a file and returns them as a List of Strings.
+     * * @param fileName The name or path of the file.
+     * @return A List containing each line of the file.
+     * @throws IOException If the file does not exist or cannot be read.
+     */
+    public static List<String> readAllLines(String fileName) throws IOException {
+        Path path = Paths.get(fileName);
+        return Files.readAllLines(path);
+    }
+}
+
+/**
+ * Main application to demonstrate the DataFileManager functionality.
+ */
+class FileDemo {
+    public static void main(String[] args) {
+        String myFile = "data_log.txt";
+
+        try {
+            // 1. Writing data
+            System.out.println("Writing data to: " + myFile);
+            DataFileManager.writeLine(myFile, "Log Entry - Task Completed at " + java.time.LocalDateTime.now());
+            DataFileManager.writeLine(myFile, "User session initialized.");
+
+            // 2. Reading data
+            System.out.println("Reading data from file...");
+            List<String> lines = DataFileManager.readAllLines(myFile);
+            
+            for (int i = 0; i < lines.size(); i++) {
+                System.out.println("Line " + (i + 1) + ": " + lines.get(i));
+            }
+
+        } catch (IOException e) {
+            System.err.println("An error occurred: " + e.getMessage());
+        }
+    }
+}
